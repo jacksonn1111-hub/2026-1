@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>방과후학교 설문 결과 대시보드</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+  :root {
+    --primary: #5B4FCF;
+    --primary-light: #EDE9FF;
+    --bg: #F3F1FB;
+    --card: #FFFFFF;
+    --text: #1A1A2E;
+    --text-sub: #6B7280;
+    --border: #E5E7EB;
+    --green: #22C55E;
+    --lime: #84CC16;
+    --amber: #F59E0B;
+    --orange: #F97316;
+    --red: #EF4444;
+    --radius: 16px;
+    --shadow: 0 2px 12px rgba(91,79,207,0.06);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Top bar */
+  .topbar {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar h1 {
+    font-size: 18px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .topbar h1 .dot {
+    width: 10px; height: 10px;
+    background: var(--primary);
+    border-radius: 50%;
+  }
+  .topbar .refresh-btn {
+    padding: 8px 16px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .topbar .refresh-btn:hover { opacity: 0.85; }
+
+  .main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+
+  /* Config panel */
+  .config-panel {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+  .config-panel h2 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .config-panel h2::before {
+    content: '⚙️';
+  }
+  .config-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .config-row label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-sub);
+  }
+  .config-row input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .config-row input:focus { border-color: var(--primary); }
+  .config-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .config-actions button {
+    padding: 10px 20px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .config-actions .status {
+    font-size: 13px;
+    color: var(--text-sub);
+  }
+  .config-toggle {
+    font-size: 13px;
+    color: var(--primary);
+    cursor: pointer;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: inline-block;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 24px;
+    background: var(--card);
+    border-radius: 12px;
+    padding: 4px;
+    box-shadow: var(--shadow);
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    background: transparent;
+    color: var(--text-sub);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* Filter bar */
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .filter-bar select {
+    padding: 8px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    background: var(--card);
+    outline: none;
+    cursor: pointer;
+    color: var(--text);
+  }
+
+  /* Summary cards */
+  .summary-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .summary-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .summary-card .num {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1;
+  }
+  .summary-card .label {
+    font-size: 13px;
+    color: var(--text-sub);
+    font-weight: 500;
+    margin-top: 6px;
+  }
+
+  /* Question result card */
+  .result-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .result-card .q-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .result-card .q-num {
+    flex-shrink: 0;
+    width: 28px; height: 28px;
+    line-height: 28px;
+    text-align: center;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .result-card .q-text {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+  .result-card .avg-score {
+    font-size: 14px;
+    color: var(--primary);
+    font-weight: 700;
+    margin-top: 4px;
+  }
+
+  /* Bar chart */
+  .bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .bar-label {
+    width: 65px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-sub);
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .bar-track {
+    flex: 1;
+    height: 28px;
+    background: #F3F4F6;
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 8px;
+    transition: width 0.6s ease;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+  }
+  .bar-fill span {
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .bar-count {
+    width: 50px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    text-align: left;
+    flex-shrink: 0;
+  }
+  .bar-fill.c5 { background: var(--green); }
+  .bar-fill.c4 { background: var(--lime); }
+  .bar-fill.c3 { background: var(--amber); }
+  .bar-fill.c2 { background: var(--orange); }
+  .bar-fill.c1 { background: var(--red); }
+
+  /* Open text list */
+  .open-text-section {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-top: 24px;
+  }
+  .open-text-section h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .open-text-section h3::before { content: '💬'; }
+  .open-item {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+  }
+  .open-item:last-child { border-bottom: none; }
+  .open-item .meta {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--text-sub);
+    font-weight: 500;
+    min-width: 70px;
+  }
+  .open-item .text {
+    font-size: 14px;
+    line-height: 1.6;
+    word-break: keep-all;
+  }
+  .no-data {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-sub);
+    font-size: 15px;
+  }
+  .no-data .icon { font-size: 40px; margin-bottom: 12px; }
+
+  /* Export button */
+  .export-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 16px;
+  }
+  .export-btn {
+    padding: 8px 16px;
+    background: var(--card);
+    color: var(--text);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .export-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+  @media (max-width: 600px) {
+    .summary-row { grid-template-columns: repeat(2, 1fr); }
+    .bar-label { width: 55px; font-size: 11px; }
+    .bar-count { width: 40px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1><span class="dot"></span>설문 결과 대시보드</h1>
+  <button class="refresh-btn" onclick="loadAll()">🔄 새로고침</button>
+</div>
+
+<div class="main">
+  <!-- Config -->
+  <div class="config-panel" id="configPanel">
+    <h2>Google Sheets 연결</h2>
+    <div class="config-row">
+      <label>학생 응답 시트 CSV URL</label>
+      <input type="text" id="studentCsvUrl" value="https://docs.google.com/spreadsheets/d/e/2PACX-1vSPAWLMefaVYiAbrE0Cv8L5dkSp_epuMHXBkStZ-9UyZEoF_BiGtu75oym33q0tkPa3n7qK1HjA6Tjx/pub?gid=0&single=true&output=csv">
+    </div>
+    <div class="config-row">
+      <label>학부모 응답 시트 CSV URL</label>
+      <input type="text" id="parentCsvUrl" value="https://docs.google.com/spreadsheets/d/e/2PACX-1vSPAWLMefaVYiAbrE0Cv8L5dkSp_epuMHXBkStZ-9UyZEoF_BiGtu75oym33q0tkPa3n7qK1HjA6Tjx/pub?gid=984910626&single=true&output=csv">
+    </div>
+    <div class="config-actions">
+      <button onclick="saveConfig()">저장 후 불러오기</button>
+      <span class="status" id="configStatus"></span>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="student" onclick="switchTab('student')">학생 응답</button>
+    <button class="tab-btn" data-tab="parent" onclick="switchTab('parent')">학부모 응답</button>
+    <button class="tab-btn" data-tab="compare" onclick="switchTab('compare')">비교 분석</button>
+  </div>
+
+  <!-- Student Tab -->
+  <div class="tab-content" id="tab-student">
+    <div class="filter-bar" id="studentFilters">
+      <select id="filterGrade" onchange="renderStudentTab()">
+        <option value="all">전체 학년</option>
+        <option value="1">1학년</option>
+        <option value="2">2학년</option>
+        <option value="3">3학년</option>
+      </select>
+      <select id="filterDept" onchange="renderStudentTab()">
+        <option value="all">전체 학과</option>
+      </select>
+    </div>
+    <div id="studentSummary"></div>
+    <div id="studentCharts"></div>
+    <div id="studentOpenText"></div>
+  </div>
+
+  <!-- Parent Tab -->
+  <div class="tab-content" id="tab-parent" style="display:none">
+    <div id="parentSummary"></div>
+    <div id="parentCharts"></div>
+    <div id="parentOpenText"></div>
+  </div>
+
+  <!-- Compare Tab -->
+  <div class="tab-content" id="tab-compare" style="display:none">
+    <div id="compareContent"></div>
+  </div>
+</div>
+
+<script>
+// ======== CONFIG ========
+const STUDENT_QUESTIONS = [
+  '현재 참여하고 있는 방과후학교 프로그램에 대해 만족하십니까?',
+  '현재 참여하고 있는 방과후학교 프로그램이 도움이 되었습니까?',
+  '현재 참여하고 있는 방과후학교 프로그램이 재미있습니까?',
+  '앞으로 방과후학교에 계속 참여할 생각이 있습니까?',
+  '방과후학교가 사교육을 줄이는데 도움이 되었습니까?'
+];
+const PARENT_QUESTIONS = [
+  '방과후학교 운영 전반에 대해 만족하십니까?',
+  '현재 참여하고 있는 방과후학교 프로그램이 학생의 성장에 도움이 되었습니까?',
+  '앞으로 방과후학교에 자녀를 계속 참여시키겠습니까?',
+  '방과후학교가 사교육비를 줄이는데 도움이 되었습니까?'
+];
+const LIKERT_LABELS = ['매우불만', '불만', '보통', '만족', '매우만족'];
+const BAR_COLORS = ['c1','c2','c3','c4','c5'];
+
+let studentData = [];
+let parentData = [];
+
+// ======== CSV PARSING ========
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  if (lines.length < 2) return [];
+  const headers = parseCsvLine(lines[0]);
+  return lines.slice(1).map(line => {
+    const vals = parseCsvLine(line);
+    const obj = {};
+    headers.forEach((h, i) => obj[h.trim().replace(/^"|"$/g, '')] = (vals[i] || '').trim().replace(/^"|"$/g, ''));
+    return obj;
+  });
+}
+function parseCsvLine(line) {
+  const result = [];
+  let current = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') { inQuotes = !inQuotes; }
+    else if (c === ',' && !inQuotes) { result.push(current); current = ''; }
+    else { current += c; }
+  }
+  result.push(current);
+  return result;
+}
+
+// ======== DATA LOADING ========
+async function fetchCSV(url) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('Network error');
+    return await res.text();
+  } catch (e) {
+    console.error('Fetch error:', e);
+    return null;
+  }
+}
+
+async function loadAll() {
+  const sUrl = document.getElementById('studentCsvUrl').value.trim();
+  const pUrl = document.getElementById('parentCsvUrl').value.trim();
+
+  if (!sUrl && !pUrl) {
+    document.getElementById('configStatus').textContent = 'URL을 입력해 주세요';
+    return;
+  }
+
+  document.getElementById('configStatus').textContent = '불러오는 중...';
+
+  if (sUrl) {
+    const csv = await fetchCSV(sUrl);
+    if (csv) {
+      studentData = parseCSV(csv);
+      updateDeptFilter();
+    }
+  }
+  if (pUrl) {
+    const csv = await fetchCSV(pUrl);
+    if (csv) parentData = parseCSV(csv);
+  }
+
+  document.getElementById('configStatus').textContent =
+    `학생 ${studentData.length}건 · 학부모 ${parentData.length}건 로드 완료`;
+
+  renderStudentTab();
+  renderParentTab();
+  renderCompareTab();
+}
+
+function saveConfig() {
+  localStorage.setItem('survey_student_csv', document.getElementById('studentCsvUrl').value.trim());
+  localStorage.setItem('survey_parent_csv', document.getElementById('parentCsvUrl').value.trim());
+  loadAll();
+}
+
+// ======== INIT ========
+function initConfig() {
+  const sInput = document.getElementById('studentCsvUrl');
+  const pInput = document.getElementById('parentCsvUrl');
+  const s = localStorage.getItem('survey_student_csv');
+  const p = localStorage.getItem('survey_parent_csv');
+  if (s) sInput.value = s;
+  if (p) pInput.value = p;
+  if (sInput.value || pInput.value) loadAll();
+}
+
+// ======== FILTERS ========
+function updateDeptFilter() {
+  const depts = [...new Set(studentData.map(d => d['학과']).filter(Boolean))].sort();
+  const sel = document.getElementById('filterDept');
+  sel.innerHTML = '<option value="all">전체 학과</option>' +
+    depts.map(d => `<option value="${d}">${d}</option>`).join('');
+}
+
+function getFilteredStudentData() {
+  let data = studentData;
+  const grade = document.getElementById('filterGrade').value;
+  const dept = document.getElementById('filterDept').value;
+  if (grade !== 'all') data = data.filter(d => d['학년'] === grade);
+  if (dept !== 'all') data = data.filter(d => d['학과'] === dept);
+  return data;
+}
+
+// ======== RENDERING ========
+function renderStudentTab() {
+  const data = getFilteredStudentData();
+  renderSummary('studentSummary', data, 5);
+  renderCharts('studentCharts', data, STUDENT_QUESTIONS, 5);
+  renderOpenText('studentOpenText', data, true);
+}
+
+function renderParentTab() {
+  renderSummary('parentSummary', parentData, 4);
+  renderCharts('parentCharts', parentData, PARENT_QUESTIONS, 4);
+  renderOpenText('parentOpenText', parentData, false);
+}
+
+function renderSummary(containerId, data, qCount) {
+  const el = document.getElementById(containerId);
+  if (!data.length) {
+    el.innerHTML = '<div class="no-data"><div class="icon">📭</div>아직 응답이 없습니다</div>';
+    return;
+  }
+  const total = data.length;
+  let allScores = [];
+  for (let i = 1; i <= qCount; i++) {
+    data.forEach(d => { const v = parseInt(d[`Q${i}`]); if (v) allScores.push(v); });
+  }
+  const avg = allScores.length ? (allScores.reduce((a,b) => a+b, 0) / allScores.length) : 0;
+  const satisfaction = allScores.filter(v => v >= 4).length;
+  const satRate = allScores.length ? Math.round(satisfaction / allScores.length * 100) : 0;
+
+  el.innerHTML = `
+    <div class="summary-row">
+      <div class="summary-card">
+        <div class="num">${total}</div>
+        <div class="label">총 응답 수</div>
+      </div>
+      <div class="summary-card">
+        <div class="num">${avg.toFixed(1)}</div>
+        <div class="label">전체 평균 (5점)</div>
+      </div>
+      <div class="summary-card">
+        <div class="num">${satRate}%</div>
+        <div class="label">만족 비율</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCharts(containerId, data, questions, qCount) {
+  const el = document.getElementById(containerId);
+  if (!data.length) { el.innerHTML = ''; return; }
+
+  el.innerHTML = questions.map((q, qi) => {
+    const qKey = `Q${qi + 1}`;
+    const dist = [0,0,0,0,0];
+    let sum = 0, cnt = 0;
+    data.forEach(d => {
+      const v = parseInt(d[qKey]);
+      if (v >= 1 && v <= 5) { dist[v-1]++; sum += v; cnt++; }
+    });
+    const avg = cnt ? (sum / cnt).toFixed(2) : '-';
+    const maxVal = Math.max(...dist, 1);
+
+    return `
+      <div class="result-card">
+        <div class="q-header">
+          <div class="q-num">${qi+1}</div>
+          <div>
+            <div class="q-text">${q}</div>
+            <div class="avg-score">평균 ${avg}점 (${cnt}명 응답)</div>
+          </div>
+        </div>
+        <div class="bar-chart">
+          ${[4,3,2,1,0].map(i => {
+            const pct = cnt ? Math.round(dist[i]/cnt*100) : 0;
+            const w = cnt ? Math.max(dist[i]/maxVal*100, dist[i]>0?8:0) : 0;
+            return `
+              <div class="bar-row">
+                <div class="bar-label">${LIKERT_LABELS[i]}</div>
+                <div class="bar-track">
+                  <div class="bar-fill ${BAR_COLORS[i]}" style="width:${w}%">
+                    ${pct >= 15 ? `<span>${pct}%</span>` : ''}
+                  </div>
+                </div>
+                <div class="bar-count">${dist[i]}명</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderOpenText(containerId, data, showMeta) {
+  const el = document.getElementById(containerId);
+  const texts = data.filter(d => d['서술형'] && d['서술형'].trim());
+  if (!texts.length) {
+    el.innerHTML = `<div class="open-text-section"><h3>서술형 응답</h3><div style="color:var(--text-sub);font-size:14px;padding:20px 0;text-align:center;">서술형 응답이 없습니다</div></div>`;
+    return;
+  }
+  el.innerHTML = `
+    <div class="open-text-section">
+      <h3>서술형 응답 (${texts.length}건)</h3>
+      ${texts.map(d => `
+        <div class="open-item">
+          ${showMeta ? `<div class="meta">${d['학년'] || ''}학년<br>${d['학과'] || ''}</div>` : ''}
+          <div class="text">${escapeHtml(d['서술형'])}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderCompareTab() {
+  const el = document.getElementById('compareContent');
+  if (!studentData.length && !parentData.length) {
+    el.innerHTML = '<div class="no-data"><div class="icon">📊</div>학생·학부모 데이터가 모두 필요합니다</div>';
+    return;
+  }
+
+  // Compare common themes: overall satisfaction, continued participation, reducing private education
+  const comparisons = [
+    { label: '전반적 만족도', sQ: 'Q1', pQ: 'Q1' },
+    { label: '도움 여부', sQ: 'Q2', pQ: 'Q2' },
+    { label: '지속 참여 의향', sQ: 'Q4', pQ: 'Q3' },
+    { label: '사교육비 절감 효과', sQ: 'Q5', pQ: 'Q4' },
+  ];
+
+  el.innerHTML = `
+    <div class="summary-row">
+      <div class="summary-card">
+        <div class="num">${studentData.length}</div>
+        <div class="label">학생 응답</div>
+      </div>
+      <div class="summary-card">
+        <div class="num">${parentData.length}</div>
+        <div class="label">학부모 응답</div>
+      </div>
+    </div>
+    ${comparisons.map(c => {
+      const sAvg = calcAvg(studentData, c.sQ);
+      const pAvg = calcAvg(parentData, c.pQ);
+      return `
+        <div class="result-card">
+          <div class="q-header">
+            <div style="flex:1">
+              <div class="q-text">${c.label}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:16px;align-items:center;">
+            <div style="flex:1">
+              <div style="font-size:13px;color:var(--text-sub);font-weight:600;margin-bottom:6px;">학생</div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div style="flex:1;height:24px;background:#F3F4F6;border-radius:8px;overflow:hidden;">
+                  <div style="height:100%;width:${sAvg/5*100}%;background:var(--primary);border-radius:8px;transition:width 0.6s;"></div>
+                </div>
+                <div style="font-size:16px;font-weight:800;color:var(--primary);min-width:50px;">${sAvg.toFixed(2)}</div>
+              </div>
+            </div>
+            <div style="flex:1">
+              <div style="font-size:13px;color:var(--text-sub);font-weight:600;margin-bottom:6px;">학부모</div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div style="flex:1;height:24px;background:#F3F4F6;border-radius:8px;overflow:hidden;">
+                  <div style="height:100%;width:${pAvg/5*100}%;background:#2563EB;border-radius:8px;transition:width 0.6s;"></div>
+                </div>
+                <div style="font-size:16px;font-weight:800;color:#2563EB;min-width:50px;">${pAvg.toFixed(2)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+function calcAvg(data, qKey) {
+  if (!data.length) return 0;
+  let sum = 0, cnt = 0;
+  data.forEach(d => { const v = parseInt(d[qKey]); if (v >= 1 && v <= 5) { sum += v; cnt++; } });
+  return cnt ? sum / cnt : 0;
+}
+
+// ======== TABS ========
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+  document.getElementById(`tab-${tab}`).style.display = 'block';
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+initConfig();
+</script>
+</body>
+</html>

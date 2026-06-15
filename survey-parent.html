@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>2026학년도 1학기 방과후학교 만족도 조사 (학부모용)</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+  :root {
+    --primary: #5B4FCF;
+    --primary-light: #EDE9FF;
+    --bg: #F5F3FF;
+    --card: #FFFFFF;
+    --text: #1A1A2E;
+    --text-sub: #6B7280;
+    --border: #E5E7EB;
+    --green: #22C55E;
+    --green-bg: #F0FDF4;
+    --lime: #84CC16;
+    --lime-bg: #F7FEE7;
+    --amber: #F59E0B;
+    --amber-bg: #FFFBEB;
+    --orange: #F97316;
+    --orange-bg: #FFF7ED;
+    --red: #EF4444;
+    --red-bg: #FEF2F2;
+    --radius: 16px;
+    --shadow: 0 2px 12px rgba(91,79,207,0.08);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 20px 40px;
+  }
+  .header {
+    text-align: center;
+    padding: 32px 0 24px;
+  }
+  .header .school {
+    font-size: 13px;
+    color: var(--primary);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--text);
+  }
+  .header .badge {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 4px 14px;
+    background: #DBEAFE;
+    color: #2563EB;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .header .desc {
+    font-size: 14px;
+    color: var(--text-sub);
+    margin-top: 14px;
+    line-height: 1.5;
+  }
+  .progress-wrap {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 28px;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+  .progress-bar.active { background: var(--primary); }
+  .progress-bar.done { background: var(--green); }
+
+  .step { display: none; }
+  .step.active { display: block; animation: fadeUp 0.35s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .step-label {
+    font-size: 13px;
+    color: var(--text-sub);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .step-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    line-height: 1.4;
+  }
+  .q-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .q-card .q-num {
+    display: inline-block;
+    width: 26px; height: 26px;
+    line-height: 26px;
+    text-align: center;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .q-card .q-text {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 16px;
+    word-break: keep-all;
+  }
+  .likert-row {
+    display: flex;
+    gap: 6px;
+  }
+  .likert-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 4px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .likert-btn .emoji { font-size: 22px; line-height: 1; }
+  .likert-btn .label { font-size: 11px; font-weight: 600; color: var(--text-sub); white-space: nowrap; }
+  .likert-btn:active { transform: scale(0.95); }
+  .likert-btn.sel-5 { border-color: var(--green); background: var(--green-bg); }
+  .likert-btn.sel-5 .label { color: var(--green); }
+  .likert-btn.sel-4 { border-color: var(--lime); background: var(--lime-bg); }
+  .likert-btn.sel-4 .label { color: var(--lime); }
+  .likert-btn.sel-3 { border-color: var(--amber); background: var(--amber-bg); }
+  .likert-btn.sel-3 .label { color: var(--amber); }
+  .likert-btn.sel-2 { border-color: var(--orange); background: var(--orange-bg); }
+  .likert-btn.sel-2 .label { color: var(--orange); }
+  .likert-btn.sel-1 { border-color: var(--red); background: var(--red-bg); }
+  .likert-btn.sel-1 .label { color: var(--red); }
+  .q-card.shake {
+    animation: shake 0.4s;
+    border: 2px solid var(--red);
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%,60% { transform: translateX(-6px); }
+    40%,80% { transform: translateX(6px); }
+  }
+  .textarea-wrap {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+  .textarea-wrap textarea {
+    width: 100%;
+    min-height: 120px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+    color: var(--text);
+  }
+  .textarea-wrap textarea:focus { border-color: var(--primary); }
+  .textarea-wrap textarea::placeholder { color: #B0B0B0; }
+  .optional-tag {
+    display: inline-block;
+    font-size: 12px;
+    color: var(--text-sub);
+    background: var(--bg);
+    padding: 2px 10px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+  }
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .btn {
+    flex: 1;
+    padding: 16px;
+    border: none;
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:disabled { background: #C4C0E8; cursor: not-allowed; transform: none; }
+  .btn-secondary {
+    background: var(--card);
+    color: var(--text-sub);
+    border: 2px solid var(--border);
+    flex: 0 0 auto;
+    padding: 16px 24px;
+  }
+  .complete { text-align: center; padding: 60px 0; }
+  .complete .check-circle {
+    width: 80px; height: 80px;
+    margin: 0 auto 24px;
+    background: var(--green-bg);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: popIn 0.4s ease;
+  }
+  @keyframes popIn {
+    0% { transform: scale(0); }
+    70% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+  .complete .check-circle svg { width: 40px; height: 40px; color: var(--green); }
+  .complete h2 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+  .complete p { font-size: 15px; color: var(--text-sub); line-height: 1.6; }
+
+  .loading-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .loading-overlay.show { display: flex; }
+  .spinner {
+    width: 40px; height: 40px;
+    border: 4px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-overlay p { font-size: 15px; color: var(--text-sub); font-weight: 500; }
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #1A1A2E;
+    color: #fff;
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 200;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="school">예산예화여자고등학교</div>
+    <h1>2026학년도 1학기<br>방과후학교 만족도 조사</h1>
+    <div class="badge">학부모용</div>
+    <div class="desc">본교 방과후학교 프로그램에 1번이라도<br>참여한 학생의 보호자님 대상 설문입니다.</div>
+  </div>
+
+  <div class="progress-wrap" id="progress">
+    <div class="progress-bar" data-step="1"></div>
+    <div class="progress-bar" data-step="2"></div>
+  </div>
+
+  <!-- Step 1: 설문 -->
+  <div class="step active" id="step1">
+    <div class="step-label">STEP 1 / 2</div>
+    <div class="step-title">설문에 응답해 주세요</div>
+    <div id="questionCards"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="goStep(2)">다음</button>
+    </div>
+  </div>
+
+  <!-- Step 2: 서술형 + 제출 -->
+  <div class="step" id="step2">
+    <div class="step-label">STEP 2 / 2</div>
+    <div class="step-title">추가 의견을 남겨 주세요</div>
+    <div class="textarea-wrap">
+      <div class="optional-tag">선택 사항</div>
+      <textarea id="openText" placeholder="프로그램 참여 과정에서 좋았던 점이나 제안할 점이 있다면 자유롭게 쓰세요"></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goStep(1)">이전</button>
+      <button class="btn btn-primary" onclick="submitSurvey()">제출하기</button>
+    </div>
+  </div>
+
+  <!-- Complete -->
+  <div class="step" id="stepDone">
+    <div class="complete">
+      <div class="check-circle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h2>제출 완료!</h2>
+      <p>설문에 참여해 주셔서 감사합니다.<br>소중한 의견은 방과후학교 운영에<br>적극 반영하겠습니다.</p>
+    </div>
+  </div>
+</div>
+
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <p>제출 중입니다...</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx5CblWvI07KtylbDkhxXtodOL4iY5jsNlzxAOA2OeUeZ3ZRiSjyTw3FfAjYDMnOZvL/exec';
+
+const QUESTIONS = [
+  '방과후학교 운영 전반에 대해 만족하십니까?',
+  '현재 참여하고 있는 방과후학교 프로그램이 학생의 성장에 도움이 되었습니까?',
+  '앞으로 방과후학교에 자녀를 계속 참여시키겠습니까?',
+  '방과후학교가 사교육비를 줄이는데 도움이 되었습니까?'
+];
+
+const LIKERT = [
+  { value: 5, label: '매우만족', emoji: '😊' },
+  { value: 4, label: '만족', emoji: '🙂' },
+  { value: 3, label: '보통', emoji: '😐' },
+  { value: 2, label: '불만', emoji: '😕' },
+  { value: 1, label: '매우불만', emoji: '😢' }
+];
+
+let currentStep = 1;
+let answers = {};
+
+function init() {
+  const container = document.getElementById('questionCards');
+  container.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q-card" id="qcard${i+1}">
+      <div class="q-num">${i+1}</div>
+      <div class="q-text">${q}</div>
+      <div class="likert-row">
+        ${LIKERT.map(l => `
+          <div class="likert-btn" data-q="${i+1}" data-v="${l.value}" onclick="selectLikert(${i+1},${l.value},this)">
+            <span class="emoji">${l.emoji}</span>
+            <span class="label">${l.label}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+  updateProgress();
+}
+
+function selectLikert(q, value, el) {
+  answers[q] = value;
+  el.parentElement.querySelectorAll('.likert-btn').forEach(b => b.className = 'likert-btn');
+  el.classList.add(`sel-${value}`);
+  document.getElementById(`qcard${q}`).classList.remove('shake');
+}
+
+function goStep(step) {
+  if (currentStep === 1 && step === 2) {
+    let allAnswered = true;
+    for (let i = 1; i <= QUESTIONS.length; i++) {
+      if (!answers[i]) {
+        const card = document.getElementById(`qcard${i}`);
+        card.classList.add('shake');
+        if (allAnswered) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        allAnswered = false;
+      }
+    }
+    if (!allAnswered) { showToast('모든 문항에 응답해 주세요'); return; }
+  }
+  currentStep = step;
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById(`step${step}`).classList.add('active');
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress() {
+  document.querySelectorAll('.progress-bar').forEach(bar => {
+    const s = parseInt(bar.dataset.step);
+    bar.classList.remove('active', 'done');
+    if (s < currentStep) bar.classList.add('done');
+    else if (s === currentStep) bar.classList.add('active');
+  });
+}
+
+async function submitSurvey() {
+  const payload = {
+    type: 'parent',
+    q1: answers[1], q2: answers[2], q3: answers[3], q4: answers[4],
+    openText: document.getElementById('openText').value.trim()
+  };
+  document.getElementById('loading').classList.add('show');
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    document.getElementById('loading').classList.remove('show');
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('stepDone').classList.add('active');
+    document.querySelector('.progress-wrap').style.display = 'none';
+  } catch (e) {
+    document.getElementById('loading').classList.remove('show');
+    showToast('제출에 실패했습니다. 다시 시도해 주세요.');
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+init();
+</script>
+</body>
+</html>
