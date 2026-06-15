@@ -493,15 +493,21 @@ function parseCsvLine(line) {
 }
 
 // ======== DATA LOADING ========
-async function fetchCSV(url) {
-  try {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('Network error');
-    return await res.text();
-  } catch (e) {
-    console.error('Fetch error:', e);
-    return null;
+async function fetchCSV(url, retries = 3) {
+  for (let i = 0; i < retries; i++) {
+    try {
+      const bustUrl = url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now();
+      const res = await fetch(bustUrl, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const text = await res.text();
+      if (text && text.trim().length > 0) return text;
+      throw new Error('Empty response');
+    } catch (e) {
+      console.warn(`Fetch attempt ${i+1} failed:`, e.message);
+      if (i < retries - 1) await new Promise(r => setTimeout(r, 800 * (i + 1)));
+    }
   }
+  return null;
 }
 
 async function loadAll() {
@@ -515,20 +521,21 @@ async function loadAll() {
 
   document.getElementById('configStatus').textContent = '불러오는 중...';
 
-  if (sUrl) {
-    const csv = await fetchCSV(sUrl);
-    if (csv) {
-      studentData = parseCSV(csv);
-      updateDeptFilter();
-    }
-  }
-  if (pUrl) {
-    const csv = await fetchCSV(pUrl);
-    if (csv) parentData = parseCSV(csv);
-  }
+  const results = await Promise.allSettled([
+    sUrl ? fetchCSV(sUrl) : Promise.resolve(null),
+    pUrl ? fetchCSV(pUrl) : Promise.resolve(null)
+  ]);
 
-  document.getElementById('configStatus').textContent =
-    `학생 ${studentData.length}건 · 학부모 ${parentData.length}건 로드 완료`;
+  const sCsv = results[0].status === 'fulfilled' ? results[0].value : null;
+  const pCsv = results[1].status === 'fulfilled' ? results[1].value : null;
+
+  if (sCsv) { studentData = parseCSV(sCsv); updateDeptFilter(); }
+  if (pCsv) { parentData = parseCSV(pCsv); }
+
+  const parts = [];
+  parts.push(sCsv ? `학생 ${studentData.length}건 ✅` : (sUrl ? '학생 ❌ 재시도 필요' : ''));
+  parts.push(pCsv ? `학부모 ${parentData.length}건 ✅` : (pUrl ? '학부모 ❌ 재시도 필요' : ''));
+  document.getElementById('configStatus').textContent = parts.filter(Boolean).join(' · ');
 
   renderStudentTab();
   renderParentTab();
